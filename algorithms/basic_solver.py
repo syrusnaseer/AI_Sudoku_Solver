@@ -22,8 +22,11 @@ def find_empty_cell(board):
     return None
 
 
-def _search(board, counts):
-    """Recursive backtracking. Fills `board` in place; returns True if solved."""
+def _search(board, counts, steps):
+    """Recursive backtracking. Fills `board` in place; returns True if solved.
+
+    If `steps` is a list, every assignment and backtrack is appended to it.
+    """
     cell = find_empty_cell(board)
     if cell is None:
         return True  # no empty cells left: solved
@@ -33,18 +36,23 @@ def _search(board, counts):
         if is_valid_placement(board, row, col, value):
             board[row][col] = value
             counts["nodes"] += 1
-            if _search(board, counts):
+            if steps is not None:
+                steps.append(("assign", row, col, value, None))
+            if _search(board, counts, steps):
                 return True
             board[row][col] = 0  # undo the assignment
             counts["backtracks"] += 1
+            if steps is not None:
+                steps.append(("backtrack", row, col, value, None))
     return False
 
 
-def solve(board):
+def solve(board, record_steps=False):
     """Solve a board with basic backtracking and return a SolveResult.
 
     The input board is never modified. Invalid puzzles (conflicts, bad values,
-    cells with no legal value) are rejected before searching.
+    cells with no legal value) are rejected before searching. With
+    record_steps=True the result also holds every search step (for visualization).
     """
     errors = validate_board(board)
     if errors:
@@ -52,9 +60,10 @@ def solve(board):
 
     work = copy_board(board)
     counts = {"nodes": 0, "backtracks": 0}
+    steps = [] if record_steps else None
 
     start = time.perf_counter()
-    solved = _search(work, counts)
+    solved = _search(work, counts, steps)
     elapsed = time.perf_counter() - start
 
     return SolveResult(
@@ -65,4 +74,5 @@ def solve(board):
         backtracks=counts["backtracks"],
         time_seconds=elapsed,
         message="Solved." if solved else "No solution exists for this puzzle.",
+        steps=steps if steps is not None else [],
     )
