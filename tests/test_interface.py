@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 
 from algorithms import basic_solver, optimized_solver
 from components.sudoku_grid import board_html, cell_key, cell_text, parse_cell
-from data.puzzles import copy_board, empty_board, get_puzzle
+from data.puzzles import get_puzzle
 from logic.validation import validate_board
 
 logging.getLogger("streamlit").setLevel(logging.ERROR)  # hide harmless "bare mode" warnings
